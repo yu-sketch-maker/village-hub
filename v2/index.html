@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>義安里數位服務站｜里民生活資訊包</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* =================================================================
+       極簡質感色彩規範：純白底色 + 墨黑字 + 警示紅（紅字=要做什麼）
+       ================================================================= */
+    :root {
+      --primary-orange: #E87A1E;
+      --primary-orange-tint: #FFF3E6;
+      --primary-blue: #24568D;
+      --primary-blue-tint: #EDF4FB;
+      --alert-red: #C93B2B;
+      --alert-red-tint: #FDECEB;
+      --bg-cream: #F6F3EE;
+      --card-white: #FFFFFF;
+      --border-subtle: #E5DFD6;
+      --text-ink: #1A1917;
+      --text-muted: #59554E;
+      --font-scale: 1.45;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E8E4DC;
+      color: var(--text-ink);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 整體字體預設放大 1.5 倍，切換特大字可再微幅放大 */
+    .elder-mode {
+      --font-scale: 1.62;
+    }
+    .t-base { font-size: calc(1rem * var(--font-scale)); line-height: 1.45; }
+    .t-lg { font-size: calc(1.15rem * var(--font-scale)); line-height: 1.38; }
+    .t-xl { font-size: calc(1.32rem * var(--font-scale)); line-height: 1.32; }
+    .t-sm { font-size: calc(0.9rem * var(--font-scale)); line-height: 1.4; }
+    .t-sm { font-size: calc(0.95rem * var(--font-scale)); line-height: 1.35; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 區塊與底色層次設計 */
+    .clean-card {
+      background-color: var(--card-white);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 24px;
+      box-shadow: 0 3px 12px rgba(31, 30, 28, 0.04);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .clean-card:active {
+      transform: scale(0.985);
+      border-color: var(--primary-orange);
+    }
+
+    .warm-block {
+      background-color: var(--primary-orange-tint);
+      border: 2px solid #F5D5B5;
+      border-radius: 24px;
+    }
+
+    .blue-block {
+      background-color: var(--primary-blue-tint);
+      border: 2px solid #C8D9EC;
+      border-radius: 24px;
+    }
+
+    /* 橫向大字快速切換膠囊 */
+    .quick-tab {
+      white-space: nowrap;
+      border-radius: 9999px;
+      padding: 10px 18px;
+      font-weight: 800;
+      border: 1.5px solid var(--border-subtle);
+      background-color: #FFFFFF;
+      color: var(--text-ink);
+      transition: all 0.15s ease;
+    }
+    .quick-tab.active {
+      background-color: var(--primary-blue);
+      border-color: var(--primary-blue);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start sm:py-5">
+
+  <!-- 頂部展示工具列 -->
+  <div class="w-full max-w-[430px] bg-[#1A1917] text-white px-3.5 py-2.5 sm:rounded-t-2xl flex items-center justify-between text-xs z-50 gap-1.5">
+    <button onclick="openLineEntrySim()" class="bg-[#06C755] text-white font-bold px-2.5 py-1 rounded-full flex items-center gap-1 active:scale-95 transition shrink-0">
+      <span>💬</span>
+      <span>LINE選單入口</span>
+    </button>
+    <div class="flex items-center gap-1.5">
+      <button onclick="shareTestUrlToLine()" class="bg-white/15 hover:bg-white/25 text-white font-bold px-2.5 py-1 rounded-full flex items-center gap-1 active:scale-95 transition shrink-0">
+        <span>📤</span>
+        <span>分享測試</span>
+      </button>
+      <button onclick="toggleElderMode()" class="bg-[#E87A1E] text-white font-bold px-2.5 py-1 rounded-full flex items-center gap-1 active:scale-95 transition shrink-0">
+        <span>🔍</span>
+        <span id="elderBtnLabel">特大字：1.5x</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 手機版核心容器 -->
+  <div id="appContainer" class="w-full max-w-[430px] bg-[#F6F3EE] min-h-[calc(100vh-44px)] sm:rounded-b-[32px] shadow-2xl flex flex-col relative border-x border-b border-[#E5DFD6]">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white px-4 py-3.5 border-b border-[#E5DFD6] flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#24568D] shrink-0"></span>
+        <h1 class="font-black text-[#1A1917] t-lg tracking-tight">義安里服務站</h1>
+      </div>
+
+      <!-- 天氣底塊 -->
+      <div class="bg-[#EDF4FB] rounded-2xl px-3 py-1.5 text-right shrink-0">
+        <div class="t-sm font-black text-[#24568D]">⛅ 24°C</div>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         免回首頁！大字體橫向快速切換列
+         ================================================================ -->
+    <div id="subNavBar" class="hidden bg-white border-b border-[#E5DFD6] px-3 py-2.5 sticky top-[68px] z-20">
+      <div id="quickTabsScroll" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="navigateTo('trash')" data-tab="trash" class="quick-tab t-sm">🚛 垃圾車</button>
+        <button onclick="navigateTo('power')" data-tab="power" class="quick-tab t-sm">💡 停水停電</button>
+        <button onclick="navigateTo('road')" data-tab="road" class="quick-tab t-sm">🚧 道路施工</button>
+        <button onclick="navigateTo('gov')" data-tab="gov" class="quick-tab t-sm">📅 里長活動</button>
+        <button onclick="navigateTo('news')" data-tab="news" class="quick-tab t-sm">💬 鄰里熱議</button>
+        <button onclick="navigateTo('shops')" data-tab="shops" class="quick-tab t-sm">🏪 在地小店</button>
+      </div>
+    </div>
+
+    <!-- 主要內容捲動區 -->
+    <main id="mainScroll" class="flex-1 pb-32">
+
+      <!-- ================================================================
+           視圖 1：首頁（1.5倍特大字 ＋ 暖色區塊分層 ＋ 完整原比例 IP 角色）
+           ================================================================ -->
+      <section id="view-home" class="p-4 space-y-5">
+
+        <!-- 1. 暖陽米橘底色區塊：里長 IP 早安圖（不裁切原圖比例） -->
+        <div class="bg-[#FFF3E6] border border-[#E87A1E]/25 rounded-[24px] p-4 space-y-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="bg-[#24568D] text-white font-bold t-sm px-3 py-1 rounded-full">
+              12/7 週一
+            </span>
+            <span id="dailyQuotaBadge" class="bg-white text-[#E87A1E] font-black t-sm px-3 py-1 rounded-full">
+              每日早安圖
+            </span>
+          </div>
+
+          <!-- 節日小卡切換 -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <button onclick="setHolidayTheme('normal')" id="theme-normal" class="t-sm font-bold px-3.5 py-1.5 rounded-full bg-[#24568D] text-white shrink-0">平日早安</button>
+            <button onclick="setHolidayTheme('xmas')" id="theme-xmas" class="t-sm font-bold px-3.5 py-1.5 rounded-full bg-white text-[#1A1917] shrink-0">🎄 聖誕節</button>
+            <button onclick="setHolidayTheme('cny')" id="theme-cny" class="t-sm font-bold px-3.5 py-1.5 rounded-full bg-white text-[#1A1917] shrink-0">🧧 過新年</button>
+            <button onclick="setHolidayTheme('lantern')" id="theme-lantern" class="t-sm font-bold px-3.5 py-1.5 rounded-full bg-white text-[#1A1917] shrink-0">🏮 元宵節</button>
+          </div>
+
+          <!-- IP 原圖（招手引導款，object-contain 完整保留原始長寬比）＋ 大字問候 -->
+          <div class="flex items-center gap-3 pt-1">
+            <div class="w-28 shrink-0 flex items-center justify-center relative">
+              <span id="holidayCornerSticker" class="hidden absolute -top-2 -left-1 bg-[#C93B2B] text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow z-10"></span>
+              <img src="../ip-guide.png" alt="義安里吉祥物" class="w-full h-auto object-contain block" />
+            </div>
+
+            <div class="flex-1">
+              <h2 id="morningQuotePreview" class="font-black text-[#1A1917] t-base">
+                鄉親早安！今天順心平安，出門散步記得多穿一件外套喔！
+              </h2>
+            </div>
+          </div>
+
+          <button id="generateMorningBtn" onclick="generateMorningImage()" class="w-full bg-[#E87A1E] hover:bg-[#D46A12] text-white font-black py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 t-base shadow-sm active:scale-98 transition">
+            <span>🖼️</span>
+            <span id="generateMorningBtnText">領取今日早安圖</span>
+          </button>
+        </div>
+
+        <!-- 2. 「今日里內重點摘要」：善用底色區塊區分輕重緩急 -->
+        <div class="bg-white border border-[#E5DFD6] rounded-[24px] p-4 space-y-3 shadow-sm">
+          <h3 class="font-black text-[#1A1917] t-lg px-1">今日重點摘要</h3>
+
+          <!-- 淡紅警示底塊：停電（紅字＝要做什麼） -->
+          <button onclick="navigateTo('power')" class="w-full text-left bg-[#FDECEB] rounded-2xl p-4 flex items-center justify-between gap-2 active:scale-98 transition">
+            <div class="space-y-1.5">
+              <div class="font-black text-[#C93B2B] t-base">⚡ 明日停電・睡前拔插頭</div>
+              <div class="font-bold text-[#1A1917] t-sm">12/8 四維路・敦化南路</div>
+            </div>
+            <span class="text-[#C93B2B] font-black text-2xl shrink-0">›</span>
+          </button>
+
+          <!-- 淡紅警示底塊：施工（紅字＝要做什麼） -->
+          <button onclick="navigateTo('road')" class="w-full text-left bg-[#FDECEB] rounded-2xl p-4 flex items-center justify-between gap-2 active:scale-98 transition">
+            <div class="space-y-1.5">
+              <div class="font-black text-[#C93B2B] t-base">🚧 巷口施工・推車請繞道</div>
+              <div class="font-bold text-[#1A1917] t-sm">安和路二段52巷口</div>
+            </div>
+            <span class="text-[#C93B2B] font-black text-2xl shrink-0">›</span>
+          </button>
+
+          <!-- 淺藍安心底塊：活動 -->
+          <button onclick="navigateTo('gov')" class="w-full text-left bg-[#EDF4FB] rounded-2xl p-4 flex items-center justify-between gap-2 active:scale-98 transition">
+            <div class="space-y-1">
+              <div class="font-black text-[#24568D] t-base">🎉 12/15 免費防跌講座</div>
+            </div>
+            <span class="text-[#24568D] font-black text-2xl shrink-0">›</span>
+          </button>
+
+          <!-- 淺灰平安底塊：停水正常 -->
+          <button onclick="navigateTo('power')" class="w-full text-left bg-[#F6F3EE] rounded-2xl p-3.5 flex items-center justify-between gap-2 active:scale-98 transition">
+            <div class="font-bold text-[#59554E] t-sm">💧 本週供水正常（免儲水）</div>
+            <span class="text-[#59554E] font-bold text-xl shrink-0">›</span>
+          </button>
+        </div>
+
+        <!-- 3. 大按鈕二宮格功能入口（特大字體好點擊） -->
+        <div class="space-y-3">
+          <h3 class="font-black text-[#1A1917] t-lg px-1">生活常用功能</h3>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="navigateTo('trash')" class="bg-white border border-[#E5DFD6] rounded-[22px] p-4 flex flex-col items-center text-center justify-center gap-2.5 shadow-sm active:scale-98 transition">
+              <div class="w-14 h-14 rounded-2xl bg-[#FFF3E6] flex items-center justify-center text-3xl">🚛</div>
+              <div class="font-black text-[#1A1917] t-base">垃圾車時間</div>
+            </button>
+
+            <button onclick="navigateTo('power')" class="bg-white border border-[#E5DFD6] rounded-[22px] p-4 flex flex-col items-center text-center justify-center gap-2.5 shadow-sm active:scale-98 transition">
+              <div class="w-14 h-14 rounded-2xl bg-[#EDF4FB] flex items-center justify-center text-3xl">💡</div>
+              <div class="font-black text-[#1A1917] t-base">停水停電</div>
+            </button>
+
+            <button onclick="navigateTo('gov')" class="bg-white border border-[#E5DFD6] rounded-[22px] p-4 flex flex-col items-center text-center justify-center gap-2.5 shadow-sm active:scale-98 transition">
+              <div class="w-14 h-14 rounded-2xl bg-[#FFF3E6] flex items-center justify-center text-3xl">📅</div>
+              <div class="font-black text-[#1A1917] t-base">里長活動</div>
+            </button>
+
+            <button onclick="navigateTo('road')" class="bg-white border border-[#E5DFD6] rounded-[22px] p-4 flex flex-col items-center text-center justify-center gap-2.5 shadow-sm active:scale-98 transition">
+              <div class="w-14 h-14 rounded-2xl bg-[#EDF4FB] flex items-center justify-center text-3xl">🚧</div>
+              <div class="font-black text-[#1A1917] t-base">道路施工</div>
+            </button>
+
+            <button onclick="navigateTo('news')" class="bg-white border border-[#E5DFD6] rounded-[22px] p-4 flex flex-col items-center text-center justify-center gap-2.5 shadow-sm active:scale-98 transition">
+              <div class="w-14 h-14 rounded-2xl bg-[#FFF3E6] flex items-center justify-center text-3xl">💬</div>
+              <div class="font-black text-[#1A1917] t-base">鄰里熱議</div>
+            </button>
+
+            <button onclick="navigateTo('shops')" class="bg-white border border-[#E5DFD6] rounded-[22px] p-4 flex flex-col items-center text-center justify-center gap-2.5 shadow-sm active:scale-98 transition">
+              <div class="w-14 h-14 rounded-2xl bg-[#EDF4FB] flex items-center justify-center text-3xl">🏪</div>
+              <div class="font-black text-[#1A1917] t-base">在地小店</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. 藍底分享區塊 -->
+        <button onclick="shareTestUrlToLine()" class="w-full bg-[#24568D] text-white rounded-[22px] p-4 flex items-center justify-between gap-3 shadow-sm active:scale-98 transition">
+          <span class="font-black t-base">📤 傳給 LINE 好友或群組</span>
+          <span class="font-black text-2xl">›</span>
+        </button>
+
+      </section>
+
+      <!-- ================================================================
+           視圖 2：垃圾車時間查詢（大字體 + 底色區塊）
+           ================================================================ -->
+      <section id="view-trash" class="hidden p-4 space-y-4">
+        <div class="warm-block p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="bg-[#E87A1E] text-white text-sm font-black px-3 py-1 rounded-full">🚛 今日正常收運</span>
+            <span class="text-base font-black text-[#24568D]">17:00～21:15</span>
+          </div>
+          <h2 class="font-black text-[#1F1E1C] t-xl">垃圾車時刻表</h2>
+          <div class="bg-white rounded-2xl p-3.5 space-y-1">
+            <p class="font-black text-[#24568D] t-base">♻️ 今日收：平面類（紙箱、舊衣）</p>
+            <p class="font-bold text-[#5C5852] t-sm">一五平面、二四六瓶罐、三日停收</p>
+          </div>
+        </div>
+
+        <div class="clean-card p-3.5 flex items-center gap-2.5">
+          <span class="text-2xl pl-1">🔍</span>
+          <input type="text" id="trashSearchInput" oninput="renderTrashList()" placeholder="輸入路名（如：安和、敦化）" class="w-full bg-transparent font-bold t-base text-[#1F1E1C] outline-none" />
+        </div>
+
+        <div id="trashListContainer" class="space-y-3.5"></div>
+      </section>
+
+      <!-- ================================================================
+           視圖 3：停水停電查詢（大字體 + 底色區塊）
+           ================================================================ -->
+      <section id="view-power" class="hidden p-4 space-y-4">
+        <h2 class="font-black text-[#1F1E1C] t-xl px-1">停水停電查詢</h2>
+
+        <div class="clean-card p-4 space-y-3.5">
+          <h3 class="font-black text-[#24568D] t-lg">🏠 查我家會不會停電？</h3>
+
+          <div class="flex gap-2">
+            <input type="text" id="addressCheckInput" placeholder="輸入路名，如：四維路176巷" class="flex-1 bg-[#F6F3EE] border-2 border-[#E2DBD0] rounded-2xl px-4 py-3 t-base font-bold text-[#1F1E1C] outline-none" />
+            <button onclick="checkMyAddress()" class="bg-[#24568D] text-white font-black px-5 py-3 rounded-2xl t-base shrink-0 active:scale-95">
+              查詢
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="quickFillAddress('四維路176巷')" class="bg-[#FFF4E6] text-[#E87A1E] font-black px-3.5 py-2 rounded-xl t-sm">四維路176巷</button>
+            <button onclick="quickFillAddress('安和路二段52號')" class="bg-[#F6F3EE] text-[#1F1E1C] font-bold px-3.5 py-2 rounded-xl t-sm">安和路52號</button>
+          </div>
+
+          <div id="addressCheckResult" class="hidden p-4 rounded-2xl t-base"></div>
+        </div>
+
+        <div class="blue-block p-4 flex items-center gap-3.5">
+          <span class="text-3xl shrink-0">💧</span>
+          <div class="font-black text-[#24568D] t-base">本里供水正常・不用儲水</div>
+        </div>
+
+        <div class="clean-card p-4 space-y-3">
+          <h3 class="font-black text-[#1F1E1C] t-lg">💡 停電時怎麼辦？</h3>
+          <ul class="space-y-3 t-base text-[#1F1E1C] font-bold">
+            <li class="bg-[#F6F3EE] p-3.5 rounded-2xl">1. 冰箱門不要常開，可保冷 12 小時</li>
+            <li class="bg-[#F6F3EE] p-3.5 rounded-2xl">2. 睡前拔掉電鍋與電腦插頭</li>
+            <li class="bg-[#F6F3EE] p-3.5 rounded-2xl">3. 床頭放手電筒，半夜起床更安全</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           視圖 4：停水資訊獨立頁
+           ================================================================ -->
+      <section id="view-water" class="hidden p-4 space-y-4">
+        <div class="blue-block p-6 text-center space-y-3">
+          <div class="text-5xl">💧</div>
+          <h2 class="font-black text-[#24568D] t-xl">義安里今日供水正常！</h2>
+          <p class="t-base font-bold text-[#1F1E1C]">未來 7 日皆無停水施工，不用特別儲水。</p>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           視圖 5：道路施工哪裡要避開
+           ================================================================ -->
+      <section id="view-road" class="hidden p-4 space-y-4">
+        <h2 class="font-black text-[#1F1E1C] t-xl px-1">道路施工提醒</h2>
+
+        <div class="bg-[#FDF2F1] border-2 border-[#C93B2B]/30 rounded-3xl p-4 space-y-3">
+          <span class="bg-[#C93B2B] text-white text-sm font-black px-3 py-1 rounded-full inline-block">🚧 12/5 ～ 12/10 施工中</span>
+          <h3 class="font-black text-[#1F1E1C] t-lg">安和路二段 52 巷口</h3>
+          <div class="bg-white p-4 rounded-2xl space-y-2 t-base font-bold">
+            <p class="text-[#1F1E1C]">🕒 每天 09:00 ～ 16:00</p>
+            <p class="text-[#C93B2B]">🚶 買菜推車請改走「信義路186巷」</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           視圖 6：里長活動與政府公告
+           ================================================================ -->
+      <section id="view-gov" class="hidden p-4 space-y-4">
+        <h2 class="font-black text-[#1F1E1C] t-xl px-1">里長活動・公告</h2>
+
+        <div class="clean-card p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="bg-[#EEF4FA] text-[#24568D] text-sm font-black px-3 py-1 rounded-full">🎉 免費參加</span>
+            <span class="text-sm font-black text-[#E87A1E]">剩 6 名</span>
+          </div>
+
+          <h3 class="font-black text-[#1F1E1C] t-lg">銀髮族防跌健康講座</h3>
+
+          <div class="bg-[#F6F3EE] p-4 rounded-2xl space-y-1.5 t-base font-bold">
+            <div>📅 12/15 (二) 早上 10:00</div>
+            <div>📍 義安里辦公處（安和路二段）</div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <button id="joinEventBtn" onclick="openSignupModal()" class="col-span-2 bg-[#E87A1E] text-white font-black py-3.5 rounded-2xl t-base">
+              ✋ 我要報名
+            </button>
+            <button onclick="shareEventToLine()" class="bg-[#EEF4FA] text-[#24568D] font-black py-3.5 rounded-2xl t-base">
+              📤 揪鄰居
+            </button>
+          </div>
+        </div>
+
+        <div class="warm-block p-4 space-y-2">
+          <span class="bg-[#E87A1E] text-white text-sm font-black px-3 py-1 rounded-full inline-block">🧧 12/26 (六) 14:00</span>
+          <h3 class="font-black text-[#1F1E1C] t-lg">名師現場揮毫免費送春聯</h3>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           視圖 7：鄰里熱議
+           ================================================================ -->
+      <section id="view-news" class="hidden p-4 space-y-4">
+        <h2 class="font-black text-[#1F1E1C] t-xl px-1">鄰里熱議</h2>
+
+        <div class="clean-card p-4 space-y-2.5">
+          <span class="bg-[#FFF4E6] text-[#E87A1E] text-sm font-black px-3 py-1 rounded-full inline-block">🔥 市場動態</span>
+          <h3 class="font-black text-[#1F1E1C] t-lg">成功市場電梯與無障礙動線調整說明</h3>
+          <p class="t-base font-medium text-[#5C5852]">持續優化買菜推車動線，確保長輩通行順暢安全。</p>
+        </div>
+
+        <div class="clean-card p-4 space-y-2.5">
+          <span class="bg-[#EEF4FA] text-[#24568D] text-sm font-black px-3 py-1 rounded-full inline-block">🌳 公園提醒</span>
+          <h3 class="font-black text-[#1F1E1C] t-lg">大安區公園環境加強巡檢清消</h3>
+          <p class="t-base font-medium text-[#5C5852]">早晚至公園散步運動請多留意地面環境。</p>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           視圖 8：在地小店（好鄰居名錄）
+           ================================================================ -->
+      <section id="view-shops" class="hidden p-4 space-y-4">
+        <h2 class="font-black text-[#1F1E1C] t-xl px-1">在地好鄰居小店</h2>
+
+        <div class="space-y-3.5">
+          <div class="clean-card p-4 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="bg-[#FFF4E6] text-[#E87A1E] text-sm font-black px-2.5 py-0.5 rounded-lg">🔧 水電急修</span>
+              <h3 class="font-black text-[#1F1E1C] t-lg">安和水電行</h3>
+            </div>
+            <a href="tel:0227000000" class="px-5 py-3.5 rounded-2xl bg-[#24568D] text-white font-black t-base shrink-0">
+              📞 撥打
+            </a>
+          </div>
+
+          <div class="clean-card p-4 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="bg-[#EEF4FA] text-[#24568D] text-sm font-black px-2.5 py-0.5 rounded-lg">💊 社區藥局</span>
+              <h3 class="font-black text-[#1F1E1C] t-lg">義安健康藥局</h3>
+            </div>
+            <a href="tel:0227000002" class="px-5 py-3.5 rounded-2xl bg-[#24568D] text-white font-black t-base shrink-0">
+              📞 撥打
+            </a>
+          </div>
+
+          <div class="clean-card p-4 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="bg-[#FFF4E6] text-[#E87A1E] text-sm font-black px-2.5 py-0.5 rounded-lg">🔑 開鎖配鎖</span>
+              <h3 class="font-black text-[#1F1E1C] t-lg">信義文昌鎖行</h3>
+            </div>
+            <a href="tel:0227000001" class="px-5 py-3.5 rounded-2xl bg-[#24568D] text-white font-black t-base shrink-0">
+              📞 撥打
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           視圖 9：找里長・緊急求助（置入正面站立 IP 原圖）
+           ================================================================ -->
+      <section id="view-contact" class="hidden p-4 space-y-4">
+        <div class="clean-card p-5 text-center space-y-4">
+          <div class="w-28 mx-auto">
+            <img src="../ip-front.png" alt="義安里服務專員" class="w-full h-auto object-contain block" />
+          </div>
+          <h2 class="font-black text-[#1A1917] t-xl">義安里辦公處</h2>
+          <a href="tel:0227001234" class="block w-full bg-[#E87A1E] text-white font-black py-4 rounded-2xl t-base shadow-sm active:scale-98 transition">
+            📞 撥打：02-2700-1234
+          </a>
+        </div>
+
+        <div class="bg-[#EDF4FB] rounded-2xl p-4 space-y-2 t-sm">
+          <div class="font-black text-[#24568D] t-base">📍 服務地點與時間</div>
+          <p class="text-[#1A1917] font-bold">大安區安和路二段（活動中心旁）</p>
+          <p class="text-[#59554E] font-bold">週一至週五 09:00 ～ 17:30</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================
+         底部「3 大主分頁導覽列」（fixed 固定在螢幕最下方 + 特大字）
+         ================================================================ -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/95 backdrop-blur-sm border-t border-[#E5DFD6] px-2.5 py-2.5 grid grid-cols-3 gap-2 z-40 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+      <button onclick="navigateTo('home')" id="nav-btn-home" class="bg-[#FFF3E6] border-2 border-[#E87A1E] text-[#E87A1E] font-black py-2.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-xl leading-none">🏠</span>
+        <span class="text-[17px] leading-tight mt-0.5">今日重點</span>
+      </button>
+
+      <button onclick="navigateTo('trash')" id="nav-btn-services" class="bg-white border-2 border-transparent text-[#1A1917] font-bold py-2.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-xl leading-none">🧰</span>
+        <span class="text-[17px] leading-tight mt-0.5">生活服務</span>
+      </button>
+
+      <button onclick="navigateTo('contact')" id="nav-btn-contact" class="bg-white border-2 border-transparent text-[#1A1917] font-bold py-2.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-xl leading-none">📞</span>
+        <span class="text-[17px] leading-tight mt-0.5">找里長</span>
+      </button>
+    </footer>
+
+    <!-- ================================================================
+         模擬「從 LINE 官方帳號底部選單點擊進入」互動畫面
+         ================================================================ -->
+    <div id="lineEntryModal" class="hidden absolute inset-0 bg-[#8CABD9] z-50 flex flex-col justify-between">
+      <div class="bg-[#273246] text-white px-4 py-3.5 flex items-center justify-between">
+        <span class="font-black text-base">義安里辦公處（LINE 官方帳號）</span>
+        <button onclick="closeLineEntrySim()" class="text-sm font-bold bg-white/20 px-3 py-1 rounded-full">返回</button>
+      </div>
+
+      <div class="p-4 space-y-3 flex-1 overflow-y-auto">
+        <div class="flex items-start gap-2.5">
+          <div class="w-11 h-11 rounded-full bg-[#E87A1E] text-white font-black flex items-center justify-center text-sm shrink-0 border-2 border-white">里長</div>
+          <div class="bg-white rounded-2xl rounded-tl-none p-4 shadow-sm max-w-[280px] t-base font-bold text-[#1F1E1C]">
+            早安！點下方「數位服務站」就能領早安圖、查垃圾車與停水停電喔！
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border-t border-stone-300 p-3 space-y-2 shadow-2xl">
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="closeLineEntrySim(); navigateTo('home');" class="col-span-2 bg-[#FFF4E6] border-2 border-[#E87A1E] rounded-2xl p-4 flex items-center justify-center gap-2.5 active:scale-95 transition">
+            <span class="text-3xl">🏘️</span>
+            <span class="font-black text-[#E87A1E] text-xl">數位服務站</span>
+          </button>
+          <button onclick="closeLineEntrySim(); navigateTo('contact');" class="bg-[#EEF4FA] border-2 border-[#24568D]/30 rounded-2xl p-3 flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+            <span class="text-2xl">📞</span>
+            <span class="font-black text-[#24568D] text-base">找里長</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         真實生成的早安圖卡展示與 LINE 群組/個人分享視窗
+         ================================================================ -->
+    <div id="morningCardModal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full rounded-3xl p-4 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h4 class="font-black text-[#1F1E1C] t-lg">您的今日早安圖</h4>
+          <button onclick="closeMorningModal()" class="w-10 h-10 rounded-full bg-[#F6F3EE] text-[#1F1E1C] font-black text-lg">✕</button>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border-2 border-[#E2DBD0] bg-[#FAF8F5]">
+          <canvas id="morningCanvas" width="600" height="720" class="w-full h-auto block"></canvas>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="downloadMorningCanvas()" class="bg-[#F6F3EE] text-[#1F1E1C] font-black py-3.5 rounded-2xl t-base">
+            📥 下載圖卡
+          </button>
+          <button onclick="shareMorningToLine()" class="bg-[#E87A1E] text-white font-black py-3.5 rounded-2xl t-base shadow-sm">
+            📤 傳 LINE
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 活動快速報名視窗 -->
+    <div id="signupModal" class="hidden absolute inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="font-black text-[#1F1E1C] t-lg">✋ 報名防跌講座</h4>
+          <button onclick="closeSignupModal()" class="w-10 h-10 rounded-full bg-[#F6F3EE] text-[#1F1E1C] font-black text-lg">✕</button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="t-sm font-black text-[#1F1E1C] block mb-1">您的姓名</label>
+            <input type="text" id="signupName" placeholder="例如：陳美玉" class="w-full bg-[#F6F3EE] border-2 border-[#E2DBD0] rounded-2xl px-4 py-3 font-bold t-base text-[#1F1E1C] outline-none" />
+          </div>
+          <div>
+            <label class="t-sm font-black text-[#1F1E1C] block mb-1">聯絡電話</label>
+            <input type="tel" id="signupPhone" placeholder="例如：0912-345-678" class="w-full bg-[#F6F3EE] border-2 border-[#E2DBD0] rounded-2xl px-4 py-3 font-bold t-base text-[#1F1E1C] outline-none" />
+          </div>
+        </div>
+        <button onclick="submitSignup()" class="w-full bg-[#E87A1E] text-white font-black py-4 rounded-2xl t-base">
+          確認送出報名
+        </button>
+      </div>
+    </div>
+
+    <!-- 友善訊息提示視窗 -->
+    <div id="toastModal" class="hidden absolute inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full rounded-3xl p-5 shadow-2xl space-y-4">
+        <h4 id="toastTitle" class="font-black text-[#1F1E1C] t-lg">提示</h4>
+        <p id="toastBody" class="text-[#1F1E1C] t-base font-bold bg-[#F6F3EE] p-4 rounded-2xl"></p>
+        <button onclick="closeToast()" class="w-full bg-[#24568D] text-white font-black py-4 rounded-2xl t-base">
+          我知道了
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 義安里真實 6 個垃圾車清運點資料
+    const yiAnTrashStops = [
+      { id: 1, time: "17:00", isNext: true, location: "信義路4段186巷與文昌街口", route: "安和-2 第1車" },
+      { id: 2, time: "19:25", isNext: false, location: "敦化南路2段37巷口", route: "安和-3 第2車" },
+      { id: 3, time: "19:30", isNext: false, location: "信義路4段188號前", route: "安和-3 第2車" },
+      { id: 4, time: "21:05", isNext: false, location: "安和路2段12號前", route: "安和-2 第3車" },
+      { id: 5, time: "21:10", isNext: false, location: "安和路2段52號前", route: "安和-2 第3車" },
+      { id: 6, time: "21:15", isNext: false, location: "安和路2段92號前", route: "安和-2 第3車" }
+    ];
+
+    // 導航切換（整合底部 3 大分頁 ＋ 頂部大字橫向快速切換）
+    function navigateTo(viewName) {
+      const views = ['home', 'trash', 'power', 'water', 'road', 'gov', 'news', 'shops', 'contact'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      const subNavBar = document.getElementById('subNavBar');
+      const serviceViews = ['trash', 'power', 'water', 'road', 'gov', 'news', 'shops'];
+      if (serviceViews.includes(viewName)) {
+        subNavBar.classList.remove('hidden');
+      } else {
+        subNavBar.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.quick-tab').forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        if (tab === viewName || (viewName === 'water' && tab === 'power')) {
+          btn.classList.add('active');
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      const navHome = document.getElementById('nav-btn-home');
+      const navServices = document.getElementById('nav-btn-services');
+      const navContact = document.getElementById('nav-btn-contact');
+
+      const defaultClass = 'bg-white border-2 border-transparent text-[#1A1917] font-bold py-2.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition';
+      const activeClass = 'bg-[#FFF3E6] border-2 border-[#E87A1E] text-[#E87A1E] font-black py-2.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition';
+
+      [navHome, navServices, navContact].forEach(btn => btn.className = defaultClass);
+    // 特大字模式切換（預設已為 1.45 倍特大字）
+    let isElderMode = false;
+    function toggleElderMode() {
+      isElderMode = !isElderMode;
+      const appContainer = document.getElementById('appContainer');
+      const label = document.getElementById('elderBtnLabel');
+      if (isElderMode) {
+        appContainer.classList.add('elder-mode');
+        label.textContent = '特大字：1.6x';
+      } else {
+        appContainer.classList.remove('elder-mode');
+        label.textContent = '特大字：1.5x';
+      }
+    }
+
+    // =================================================================
+    // 真實「每日限量 1 次」里長 IP 早安圖生成器（使用原圖繪製）
+    // =================================================================
+    let currentHoliday = 'normal';
+    let hasClaimedMorningToday = false;
+
+    const holidayConfigs = {
+      normal: {
+        badge: '',
+        quote: '鄉親早安！今天順心平安，出門散步記得多穿一件外套喔！',
+        canvasBanner: '平安喜樂・日日順心',
+        canvasSub: '早晚溫差大，出門記得多穿一件外套',
+        accentColor: '#E87A1E'
+      },
+      xmas: {
+        badge: '🎄 聖誕快樂',
+        quote: '叮叮噹！祝福義安里大小朋友聖誕快樂、闔家平安健康！',
+        canvasBanner: '🎄 聖誕快樂・平安健康',
+        canvasSub: '里長祝福您佳節溫馨愉快、喜樂相隨',
+        accentColor: '#24568D'
+      },
+      cny: {
+        badge: '🧧 新春賀歲',
+        quote: '恭喜發財！祝福大家新春大吉、身體健康吃百二！',
+        canvasBanner: '🧧 新春大吉・恭喜發財',
+        canvasSub: '義安里辦公處向您拜年，萬事如意！',
+        accentColor: '#E87A1E'
+      },
+      lantern: {
+        badge: '🏮 元宵安康',
+        quote: '元宵節快樂！吃湯圓人團圓，祝福全家圓圓滿滿！',
+        canvasBanner: '🏮 元宵安康・花好月圓',
+        canvasSub: '記得吃碗熱湯圓，暖心又團圓',
+        accentColor: '#E87A1E'
+      }
+    };
+
+    function setHolidayTheme(themeKey) {
+      currentHoliday = themeKey;
+      const cfg = holidayConfigs[themeKey];
+
+      ['normal', 'xmas', 'cny', 'lantern'].forEach(k => {
+        const btn = document.getElementById('theme-' + k);
+        if (!btn) return;
+        if (k === themeKey) {
+          btn.className = 't-sm font-bold px-3.5 py-1.5 rounded-full bg-[#24568D] text-white shrink-0';
+        } else {
+          btn.className = 't-sm font-bold px-3.5 py-1.5 rounded-full bg-white text-[#1A1917] shrink-0';
+        }
+      });
+
+      const quoteEl = document.getElementById('morningQuotePreview');
+      if (quoteEl) quoteEl.textContent = cfg.quote;
+
+      const sticker = document.getElementById('holidayCornerSticker');
+      if (sticker) {
+        if (cfg.badge) {
+          sticker.textContent = cfg.badge;
+          sticker.classList.remove('hidden');
+        } else {
+          sticker.classList.add('hidden');
+        }
+      }
+    }
+
+    function generateMorningImage() {
+      drawMorningCanvas();
+      document.getElementById('morningCardModal').classList.remove('hidden');
+
+      if (!hasClaimedMorningToday) {
+        hasClaimedMorningToday = true;
+        const badge = document.getElementById('dailyQuotaBadge');
+        const btnText = document.getElementById('generateMorningBtnText');
+        const btn = document.getElementById('generateMorningBtn');
+        if (badge) {
+          badge.textContent = '✅ 今日已領取';
+          badge.className = 'bg-[#EDF4FB] text-[#24568D] font-black t-sm px-3 py-1 rounded-full';
+        }
+        if (btnText) btnText.textContent = '查看今日早安圖';
+        if (btn) btn.className = 'w-full bg-[#24568D] text-white font-black py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 t-base shadow-sm transition';
+      }
+    }
+
+    function drawMorningCanvas() {
+      const canvas = document.getElementById('morningCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cfg = holidayConfigs[currentHoliday];
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 600, 720);
+
+      ctx.strokeStyle = cfg.accentColor;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(20, 20, 560, 680);
+
+      ctx.fillStyle = '#24568D';
+      ctx.beginPath();
+      ctx.roundRect(48, 44, 504, 60, 16);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 25px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('2026年12月7日 星期一・義安里', 300, 83);
+
+      if (cfg.badge) {
+        ctx.fillStyle = cfg.accentColor;
+        ctx.beginPath();
+        ctx.roundRect(180, 122, 240, 42, 21);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 21px "Noto Sans TC", sans-serif';
+        ctx.fillText(cfg.badge + ' 限定圖卡', 300, 150);
+      }
+
+      // 優先載入原圖 ip-guide.png 繪製於早安圖中央，保持原比例不變形
+      const ipImg = new Image();
+      ipImg.crossOrigin = 'anonymous';
+      ipImg.onload = function() {
+        const targetH = 245;
+        const ratio = ipImg.width / ipImg.height;
+        const targetW = targetH * ratio;
+        ctx.drawImage(ipImg, 300 - targetW / 2, 185, targetW, targetH);
+      };
+      ipImg.src = '../ip-guide.png';
+
+      ctx.fillStyle = '#FFF3E6';
+      ctx.beginPath();
+      ctx.roundRect(48, 455, 504, 156, 20);
+      ctx.fill();
+
+      ctx.fillStyle = cfg.accentColor;
+      ctx.font = '900 38px "Noto Sans TC", sans-serif';
+      ctx.fillText(cfg.canvasBanner, 300, 516);
+
+      ctx.fillStyle = '#1A1917';
+      ctx.font = 'bold 23px "Noto Sans TC", sans-serif';
+      ctx.fillText(cfg.canvasSub, 300, 566);
+
+      ctx.fillStyle = '#59554E';
+      ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+      ctx.fillText('臺北市大安區義安里辦公處 關心您 ❤️', 300, 660);
+    }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const mainScroll = document.getElementById('mainScroll');
+      if (mainScroll) mainScroll.scrollTop = 0;
+    }
+
+    // 模擬 LINE 官方帳號選單進入畫面開關
+    function openLineEntrySim() {
+      document.getElementById('lineEntryModal').classList.remove('hidden');
+    }
+    function closeLineEntrySim() {
+      document.getElementById('lineEntryModal').classList.add('hidden');
+    }
+
+    // 真實 LINE 個人/群組選擇器分享功能
+    function triggerLineShare(shareText) {
+      const encodedText = encodeURIComponent(shareText);
+      const lineShareUrl = `https://line.me/R/share?text=${encodedText}`;
+
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = shareText;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (e) {}
+
+      window.open(lineShareUrl, '_blank', 'noopener');
+    }
+
+    function shareTestUrlToLine() {
+      const currentUrl = window.location.href.startsWith('http') ? window.location.href : 'https://yian-village-hub.example.com';
+      const text = `🏘️ 義安里「數位服務站」來囉！\n每天領取里長早安圖，還能查垃圾車時間與停水停電 👇\n${currentUrl}`;
+      triggerLineShare(text);
+    }
+
+    function shareMorningToLine() {
+      const cfg = holidayConfigs[currentHoliday];
+      const currentUrl = window.location.href.startsWith('http') ? window.location.href : 'https://yian-village-hub.example.com';
+      const text = `☀️【義安里早安問候｜12月7日】\n${cfg.quote}\n\n👉 點這裡領取今日早安圖：\n${currentUrl}`;
+      closeMorningModal();
+      triggerLineShare(text);
+    }
+
+    function shareEventToLine() {
+      const currentUrl = window.location.href.startsWith('http') ? window.location.href : 'https://yian-village-hub.example.com';
+      const text = `🎉 義安里 12/15 (二) 早上 10:00 舉辦「免費防跌健康講座」，一起來參加 👇\n${currentUrl}`;
+      triggerLineShare(text);
+    }
+
+    // 渲染垃圾車清運點（精簡文字、大字區塊版）
+    function renderTrashList() {
+      const container = document.getElementById('trashListContainer');
+      if (!container) return;
+      const keyword = (document.getElementById('trashSearchInput')?.value || '').trim();
+      const filtered = yiAnTrashStops.filter(item => !keyword || item.location.includes(keyword) || item.time.includes(keyword));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="clean-card p-6 text-center t-base font-bold text-[#5C5852]">找不到「${keyword}」的清運點</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(stop => `
+        <div class="clean-card p-4 ${stop.isNext ? 'bg-[#FFF4E6] border-2 border-[#E87A1E]' : 'bg-white'} space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-3xl text-[#1F1E1C]">${stop.time}</span>
+            ${stop.isNext ? '<span class="bg-[#E87A1E] text-white text-sm font-black px-3 py-1 rounded-full">下一班快到了</span>' : `<span class="text-sm font-bold text-[#24568D] bg-[#EEF4FA] px-3 py-1 rounded-xl">${stop.route}</span>`}
+          </div>
+          <div class="font-black text-[#1F1E1C] t-base">📍 ${stop.location}</div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="setTrashAlarm('${stop.time}', '${stop.location}')" class="bg-[#24568D] text-white font-black py-3 px-3 rounded-2xl t-sm flex items-center justify-center gap-1.5 active:scale-95">
+              <span>🔔</span> <span>提醒我</span>
+            </button>
+            <a href="https://www.google.com/maps/search/?api=1&query=臺北市大安區${encodeURIComponent(stop.location)}" target="_blank" rel="noopener" class="bg-[#F6F3EE] text-[#1F1E1C] font-black py-3 px-3 rounded-2xl t-sm flex items-center justify-center gap-1.5 active:scale-95">
+              <span>🗺️</span> <span>看地圖</span>
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setTrashAlarm(time, location) {
+      showToast('🔔 已設定提醒', `將於每天 <strong>${time}</strong> 前 10 分鐘提醒您前往「${location}」倒垃圾！`);
+    }
+
+    // 停水停電門牌快速查詢
+    function quickFillAddress(addr) {
+      const input = document.getElementById('addressCheckInput');
+      if (input) {
+        input.value = addr;
+        checkMyAddress();
+      }
+    }
+
+    function checkMyAddress() {
+      const input = document.getElementById('addressCheckInput');
+      const resultBox = document.getElementById('addressCheckResult');
+      if (!input || !resultBox) return;
+
+      const val = input.value.trim();
+      if (!val) {
+        showToast('請輸入路名', '請先輸入您家的路名或巷弄（例如：四維路176巷）喔！');
+        return;
+      }
+
+      resultBox.classList.remove('hidden');
+      const affectedKeywords = ['四維路176', '四維路178', '四維路180', '四維路182', '四維路184', '四維路186', '四維路188', '四維路190', '四維路192', '敦化南路二段106', '敦化南路二段110', '敦化南路二段112', '敦化南路2段106', '敦化南路2段110', '敦化南路2段112'];
+      const isAffected = affectedKeywords.some(k => val.includes(k));
+
+      if (isAffected) {
+        resultBox.className = 'p-4 rounded-2xl t-base bg-[#FDF2F1] border-2 border-[#C93B2B]/40 text-[#1F1E1C] space-y-1.5';
+        resultBox.innerHTML = `
+          <div class="font-black text-[#C93B2B]">⚡ 明日凌晨會停電</div>
+          <div class="font-bold">12/8 (二) 00:30 ～ 04:30</div>
+          <div class="text-[#24568D] font-bold">💧 供水正常・不用儲水</div>
+        `;
+      } else {
+        resultBox.className = 'p-4 rounded-2xl t-base bg-[#EEF4FA] border-2 border-[#24568D]/30 text-[#1F1E1C] space-y-1';
+        resultBox.innerHTML = `
+          <div class="font-black text-[#24568D]">✅ 您家不在停電範圍</div>
+          <div class="font-bold">供水、供電皆完全正常！</div>
+        `;
+      }
+    }
+
+    // 特大字再加碼切換
+    let isElderMode = false;
+    function toggleElderMode() {
+      isElderMode = !isElderMode;
+      const appContainer = document.getElementById('appContainer');
+      const label = document.getElementById('elderBtnLabel');
+      if (isElderMode) {
+        appContainer.classList.add('elder-mode');
+        label.textContent = '標準大字';
+      } else {
+        appContainer.classList.remove('elder-mode');
+        label.textContent = '再放大';
+      }
+    }
+
+    // =================================================================
+    // 真實「每日限量 1 次」里長 IP 早安圖生成器（使用 IP 原圖繪製）
+    // =================================================================
+    let currentHoliday = 'normal';
+    let hasClaimedMorningToday = false;
+
+    const holidayConfigs = {
+      normal: {
+        badge: '',
+        quote: '鄉親早安！出門散步記得添件外套喔！',
+        canvasBanner: '平安喜樂・日日順心',
+        canvasSub: '早晚溫差大，出門記得多穿一件外套',
+        accentColor: '#E87A1E'
+      },
+      xmas: {
+        badge: '🎄 聖誕快樂',
+        quote: '祝福義安里大小朋友聖誕快樂、平安健康！',
+        canvasBanner: '🎄 聖誕快樂・平安健康',
+        canvasSub: '里長祝福您佳節溫馨愉快、喜樂相隨',
+        accentColor: '#24568D'
+      },
+      cny: {
+        badge: '🧧 新春賀歲',
+        quote: '恭喜發財！祝福大家新春大吉、身體健康！',
+        canvasBanner: '🧧 新春大吉・恭喜發財',
+        canvasSub: '義安里辦公處向您拜年，萬事如意！',
+        accentColor: '#E87A1E'
+      },
+      lantern: {
+        badge: '🏮 元宵安康',
+        quote: '元宵節快樂！吃湯圓人團圓，祝福全家圓滿！',
+        canvasBanner: '🏮 元宵安康・花好月圓',
+        canvasSub: '記得吃碗熱湯圓，暖心又團圓',
+        accentColor: '#E87A1E'
+      }
+    };
+
+    function setHolidayTheme(themeKey) {
+      currentHoliday = themeKey;
+      const cfg = holidayConfigs[themeKey];
+
+      ['normal', 'xmas', 'cny', 'lantern'].forEach(k => {
+        const btn = document.getElementById('theme-' + k);
+        if (!btn) return;
+        if (k === themeKey) {
+          btn.className = 'text-base font-bold px-3.5 py-1.5 rounded-full bg-[#24568D] text-white shrink-0';
+        } else {
+          btn.className = 'text-base font-bold px-3.5 py-1.5 rounded-full bg-white text-[#1F1E1C] shrink-0';
+        }
+      });
+
+      const quoteEl = document.getElementById('morningQuotePreview');
+      if (quoteEl) quoteEl.textContent = cfg.quote;
+
+      const sticker = document.getElementById('holidayCornerSticker');
+      if (sticker) {
+        if (cfg.badge) {
+          sticker.textContent = cfg.badge;
+          sticker.classList.remove('hidden');
+        } else {
+          sticker.classList.add('hidden');
+        }
+      }
+    }
+
+    function generateMorningImage() {
+      drawMorningCanvas();
+      document.getElementById('morningCardModal').classList.remove('hidden');
+
+      if (!hasClaimedMorningToday) {
+        hasClaimedMorningToday = true;
+        const badge = document.getElementById('dailyQuotaBadge');
+        const btnText = document.getElementById('generateMorningBtnText');
+        const btn = document.getElementById('generateMorningBtn');
+        if (badge) {
+          badge.textContent = '✅ 已領取';
+          badge.className = 'bg-[#24568D] text-white font-bold px-3 py-1 rounded-full text-sm';
+        }
+        if (btnText) btnText.textContent = '查看今日早安圖';
+        if (btn) btn.className = 'w-full bg-[#24568D] text-white font-black py-4 px-4 rounded-2xl flex items-center justify-center gap-2 t-base transition';
+      }
+    }
+
+    function drawMorningCanvas() {
+      const canvas = document.getElementById('morningCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cfg = holidayConfigs[currentHoliday];
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 600, 720);
+
+      ctx.strokeStyle = cfg.accentColor;
+      ctx.lineWidth = 12;
+      ctx.strokeRect(20, 20, 560, 680);
+
+      ctx.fillStyle = '#24568D';
+      ctx.beginPath();
+      ctx.roundRect(44, 44, 512, 64, 18);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('2026年12月7日 星期一・義安里', 300, 86);
+
+      if (cfg.badge) {
+        ctx.fillStyle = cfg.accentColor;
+        ctx.beginPath();
+        ctx.roundRect(170, 124, 260, 46, 23);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
+        ctx.fillText(cfg.badge, 300, 155);
+      }
+
+      // 優先使用您提供的 IP 原圖（保持原始比例等比縮放，絕不變形）
+      const ipImgEl = document.getElementById('homeIpImg');
+      if (ipImgEl && ipImgEl.complete && ipImgEl.naturalWidth > 0) {
+        const maxW = 240;
+        const maxH = 240;
+        const ratio = Math.min(maxW / ipImgEl.naturalWidth, maxH / ipImgEl.naturalHeight);
+        const drawW = ipImgEl.naturalWidth * ratio;
+        const drawH = ipImgEl.naturalHeight * ratio;
+        const drawX = (600 - drawW) / 2;
+        const drawY = 188 + (maxH - drawH) / 2;
+        ctx.drawImage(ipImgEl, drawX, drawY, drawW, drawH);
+      } else {
+        // 備援向量繪製
+        ctx.save();
+        ctx.translate(185, 185);
+        ctx.scale(1.15, 1.15);
+        ctx.fillStyle = '#E87A1E';
+        ctx.strokeStyle = '#1E1B18';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(46, 105);
+        ctx.bezierCurveTo(46, 52, 154, 52, 154, 105);
+        ctx.lineTo(154, 195);
+        ctx.lineTo(46, 195);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#24568D';
+        ctx.fillRect(46, 112, 108, 50);
+        ctx.strokeRect(46, 112, 108, 50);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = '#FFF4E6';
+      ctx.beginPath();
+      ctx.roundRect(44, 448, 512, 162, 22);
+      ctx.fill();
+
+      ctx.fillStyle = cfg.accentColor;
+      ctx.font = '900 40px "Noto Sans TC", sans-serif';
+      ctx.fillText(cfg.canvasBanner, 300, 512);
+
+      ctx.fillStyle = '#1F1E1C';
+      ctx.font = 'bold 25px "Noto Sans TC", sans-serif';
+      ctx.fillText(cfg.canvasSub, 300, 566);
+
+      ctx.fillStyle = '#5C5852';
+      ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+      ctx.fillText('臺北市大安區義安里辦公處 ❤️', 300, 662);
+    }
+
+    function closeMorningModal() {
+      document.getElementById('morningCardModal').classList.add('hidden');
+    }
+
+    function downloadMorningCanvas() {
+      const canvas = document.getElementById('morningCanvas');
+      if (!canvas) return;
+      try {
+        const link = document.createElement('a');
+        link.download = `義安里早安圖_1207.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('📥 已開始下載', '早安圖已存進手機相簿，可以傳給親友囉！');
+      } catch (e) {
+        showToast('💡 長按存圖', '請用手指「長按」上方圖片，選擇「儲存影像」即可！');
+      }
+    }
+
+    // 活動報名互動
+    function openSignupModal() {
+      document.getElementById('signupModal').classList.remove('hidden');
+    }
+
+    function closeSignupModal() {
+      document.getElementById('signupModal').classList.add('hidden');
+    }
+
+    function submitSignup() {
+      const name = document.getElementById('signupName').value.trim();
+      const phone = document.getElementById('signupPhone').value.trim();
+      if (!name || !phone) {
+        showToast('資料還沒填完', '請填寫「姓名」與「聯絡電話」喔！');
+        return;
+      }
+      closeSignupModal();
+      const btn = document.getElementById('joinEventBtn');
+      if (btn) {
+        btn.textContent = `✅ 已登記：${name}`;
+        btn.className = 'col-span-2 bg-[#24568D] text-white font-black py-3.5 rounded-2xl t-base';
+      }
+      showToast('🎉 報名成功！', `謝謝 <strong>${name}</strong>！已為您保留 12/15 早上 10:00 講座座位！`);
+    }
+
+    // 通用訊息框
+    function showToast(title, htmlBody) {
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastBody').innerHTML = htmlBody;
+      document.getElementById('toastModal').classList.remove('hidden');
+    }
+
+    function closeToast() {
+      document.getElementById('toastModal').classList.add('hidden');
+    }
+
+    // 初始化（支援 ?entry=line 網址參數，一打開直接模擬 LINE 選單入口）
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTrashList();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('entry') === 'line') {
+        openLineEntrySim();
+      }
+    });
+  </script>
+</body>
+</html>
