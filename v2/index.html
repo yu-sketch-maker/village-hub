@@ -1225,99 +1225,72 @@
       const ctx = canvas.getContext('2d');
       const cfg = getTodayHolidayConfig();
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, 600, 720);
-
-      ctx.strokeStyle = cfg.accentColor;
-      ctx.lineWidth = 10;
-      ctx.strokeRect(20, 20, 560, 680);
-
-      ctx.fillStyle = '#24568D';
-      ctx.beginPath();
-      ctx.roundRect(48, 44, 504, 60, 16);
-      ctx.fill();
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 25px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('2026年12月7日 星期一・義安里', 300, 83);
-
-      if (cfg.badge) {
-        ctx.fillStyle = cfg.accentColor;
-        ctx.beginPath();
-        ctx.roundRect(180, 122, 240, 42, 21);
-        ctx.fill();
+      // 先定義繪製外框與文字的共用步驟（確保圖片載入前後都整齊）
+      const renderLayout = (img) => {
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 21px "Noto Sans TC", sans-serif';
-        ctx.fillText(cfg.badge + ' 限定圖卡', 300, 150);
-      }
+        ctx.fillRect(0, 0, 600, 720);
 
-      ctx.save();
-      ctx.translate(185, 185);
-      ctx.scale(1.15, 1.15);
+        ctx.strokeStyle = cfg.accentColor;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(20, 20, 560, 680);
 
-      ctx.fillStyle = '#FACC15';
-      ctx.strokeStyle = '#1E1B18';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(145, 10); ctx.lineTo(158, 14); ctx.lineTo(146, 42); ctx.lineTo(140, 40); ctx.closePath();
-      ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#24568D';
+        ctx.beginPath();
+        ctx.roundRect(48, 44, 504, 60, 16);
+        ctx.fill();
 
-      ctx.fillStyle = '#E87A1E';
-      ctx.beginPath();
-      ctx.moveTo(46, 105);
-      ctx.bezierCurveTo(46, 52, 154, 52, 154, 105);
-      ctx.lineTo(154, 195);
-      ctx.bezierCurveTo(154, 206, 142, 210, 124, 210);
-      ctx.bezierCurveTo(108, 210, 102, 204, 100, 196);
-      ctx.bezierCurveTo(98, 204, 92, 210, 76, 210);
-      ctx.bezierCurveTo(58, 210, 46, 206, 46, 195);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 25px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('2026年12月7日 星期一・義安里', 300, 83);
 
-      ctx.fillStyle = '#24568D';
-      ctx.fillRect(46, 112, 108, 50);
-      ctx.strokeRect(46, 112, 108, 50);
+        if (cfg.badge) {
+          ctx.fillStyle = cfg.accentColor;
+          ctx.beginPath();
+          ctx.roundRect(180, 122, 240, 42, 21);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 21px "Noto Sans TC", sans-serif';
+          ctx.fillText(cfg.badge + ' 限定圖卡', 300, 150);
+        }
 
-      ctx.fillStyle = '#FAF5EB';
-      ctx.fillRect(93, 114, 14, 48);
-      ctx.strokeRect(93, 114, 14, 48);
+        // 👇 這裡改成等比例繪製您的 ../logo.png（不裁切、不變形）
+        if (img && img.complete && img.naturalWidth > 0) {
+          const maxBoxW = 240;
+          const maxBoxH = 240;
+          const ratio = Math.min(maxBoxW / img.naturalWidth, maxBoxH / img.naturalHeight);
+          const drawW = img.naturalWidth * ratio;
+          const drawH = img.naturalHeight * ratio;
+          const drawX = (600 - drawW) / 2;
+          const drawY = 185 + (maxBoxH - drawH) / 2;
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        }
 
-      ctx.save();
-      ctx.translate(64, 54);
-      ctx.rotate(-28 * Math.PI / 180);
-      ctx.fillStyle = '#24568D';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.restore();
+        ctx.fillStyle = '#FAF8F5';
+        ctx.strokeStyle = '#EAE4DC';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(48, 455, 504, 156, 20);
+        ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = '#FAF5EB';
-      ctx.beginPath(); ctx.ellipse(88, 84, 13, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(116, 81, 13, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#1E1B18';
-      ctx.beginPath(); ctx.arc(92, 86, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(120, 83, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+        ctx.fillStyle = cfg.accentColor;
+        ctx.font = '900 38px "Noto Sans TC", sans-serif';
+        ctx.fillText(cfg.canvasBanner, 300, 516);
 
-      ctx.fillStyle = '#FAF8F5';
-      ctx.strokeStyle = '#EAE4DC';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(48, 455, 504, 156, 20);
-      ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1F1E1C';
+        ctx.font = 'bold 23px "Noto Sans TC", sans-serif';
+        ctx.fillText(cfg.canvasSub, 300, 566);
 
-      ctx.fillStyle = cfg.accentColor;
-      ctx.font = '900 38px "Noto Sans TC", sans-serif';
-      ctx.fillText(cfg.canvasBanner, 300, 516);
+        ctx.fillStyle = '#6E6A63';
+        ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+        ctx.fillText('臺北市大安區義安里辦公處 關心您 ❤️', 300, 660);
+      };
 
-      ctx.fillStyle = '#1F1E1C';
-      ctx.font = 'bold 23px "Noto Sans TC", sans-serif';
-      ctx.fillText(cfg.canvasSub, 300, 566);
-
-      ctx.fillStyle = '#6E6A63';
-      ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
-      ctx.fillText('臺北市大安區義安里辦公處 關心您 ❤️', 300, 660);
+      // 讀取外層的 logo.png 並繪製到早安圖卡上
+      const logoImg = new Image();
+      logoImg.onload = () => renderLayout(logoImg);
+      logoImg.onerror = () => renderLayout(null);
+      logoImg.src = '../ip-guide.png'; // 👈 如果檔名不同，改這裡（例如 ../ip-front.png）
     }
 
     function closeMorningModal() {
